@@ -10,7 +10,7 @@ import {
 import type { DiscoveryAttempt } from "../lib/storage";
 import type { GiftProgressMap } from "../types";
 
-const PROGRESS_LOCK = "advent:v1:progress-lock";
+const PROGRESS_LOCK = "advent:v2:progress-lock";
 
 async function withProgressLock<T>(operation: () => T): Promise<T> {
   if (typeof navigator !== "undefined" && navigator.locks) {

@@ -65,7 +65,7 @@ test("serializes simultaneous choices across two tabs", async ({ page }) => {
     return firstDialogs + secondDialogs;
   }).toBe(1);
   await expect.poll(async () => page.evaluate(() => {
-    const stored = JSON.parse(window.localStorage.getItem("advent:v1:progress") ?? "[]");
+    const stored = JSON.parse(window.localStorage.getItem("advent:v2:progress") ?? "[]");
     return stored.length;
   })).toBe(1);
 
@@ -79,7 +79,7 @@ test("restores the finale after a reload following the last discovery", async ({
       status: "discovered",
       openedAt: `2026-11-${String(index + 1).padStart(2, "0")}T10:00:00.000Z`,
     }));
-    window.localStorage.setItem("advent:v1:progress", JSON.stringify(progress));
+    window.localStorage.setItem("advent:v2:progress", JSON.stringify(progress));
   });
   await page.goto("./?preview=1");
   await page.getByRole("button", { name: "Ouvrir mon calendrier" }).click();
@@ -89,6 +89,100 @@ test("restores the finale after a reload following the last discovery", async ({
   await page.reload();
   await expect(page.getByRole("dialog", { name: /Le calendrier se referme/ })).toBeVisible();
   await expect(page.getByText(/un peu de magie qui ne coûte rien, mais qui change tout/i)).toBeVisible();
+});
+
+test("unlocks Web Audio inside the first trusted gesture", async ({ page }) => {
+  await page.addInitScript(() => {
+    const audit: Array<{ type: "resume" | "start"; insideGesture?: boolean }> = [];
+    let insideGesture = false;
+    const markGesture = () => {
+      insideGesture = true;
+      window.setTimeout(() => {
+        insideGesture = false;
+      }, 0);
+    };
+
+    document.addEventListener("pointerdown", markGesture, true);
+    document.addEventListener("keydown", markGesture, true);
+
+    class FakeAudioParam {
+      value = 1;
+
+      setValueAtTime(value: number) {
+        this.value = value;
+        return this;
+      }
+
+      exponentialRampToValueAtTime(value: number) {
+        this.value = value;
+        return this;
+      }
+    }
+
+    class FakeAudioNode {
+      connect() {
+        return this;
+      }
+    }
+
+    class FakeGainNode extends FakeAudioNode {
+      gain = new FakeAudioParam();
+    }
+
+    class FakeOscillatorNode extends FakeAudioNode {
+      type: OscillatorType = "sine";
+      frequency = new FakeAudioParam();
+
+      start() {
+        audit.push({ type: "start" });
+      }
+
+      stop() {}
+    }
+
+    class GestureGatedAudioContext {
+      state: AudioContextState = "suspended";
+      currentTime = 0;
+      destination = new FakeAudioNode();
+
+      createGain() {
+        return new FakeGainNode();
+      }
+
+      createOscillator() {
+        return new FakeOscillatorNode();
+      }
+
+      resume() {
+        audit.push({ type: "resume", insideGesture });
+        if (insideGesture) this.state = "running";
+        return Promise.resolve();
+      }
+    }
+
+    Object.defineProperty(window, "__audioAudit", { configurable: true, value: audit });
+    Object.defineProperty(window, "AudioContext", {
+      configurable: true,
+      value: GestureGatedAudioContext,
+    });
+  });
+
+  await page.goto("./");
+  await page.getByRole("button", { name: "Ouvrir mon calendrier" }).click();
+
+  const readAudit = () => page.evaluate(() => (
+    window as Window & {
+      __audioAudit?: Array<{ type: "resume" | "start"; insideGesture?: boolean }>;
+    }
+  ).__audioAudit ?? []);
+
+  await expect.poll(async () => (await readAudit()).some(
+    (entry) => entry.type === "resume" && entry.insideGesture === true,
+  )).toBe(true);
+  await expect.poll(async () => (await readAudit()).some(
+    (entry) => entry.type === "start",
+  )).toBe(true);
+  await expect(page.locator("html")).toHaveAttribute("data-sound-state", "running");
 });
 
 test("routes magical sound cues through the welcome, drawer and card journey", async ({ page }) => {
@@ -108,6 +202,7 @@ test("routes magical sound cues through the welcome, drawer and card journey", a
   await expect(page.getByRole("heading", { name: "Choisis ta magie du jour" })).toBeVisible();
   await expect.poll(async () => page.locator("html").getAttribute("data-sound-sequence"))
     .toContain("portal");
+  await expect(page.locator("html")).toHaveAttribute("data-sound-state", "running");
 
   await page.locator('[data-day="11"]').click();
   await expect(page.getByRole("dialog", { name: "Un jeu de séduction les yeux bandés" })).toBeVisible();

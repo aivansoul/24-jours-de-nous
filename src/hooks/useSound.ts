@@ -33,7 +33,10 @@ const themes: Record<SoundKind, Tone[]> = {
     { frequency: 1046.5, at: 0.5, duration: 1, volume: 0.1 },
     { frequency: 1567.98, at: 0.72, duration: 0.82, volume: 0.055 },
   ],
-  tap: [{ frequency: 1318.51, at: 0, duration: 0.12, volume: 0.07 }],
+  tap: [
+    { frequency: 1046.5, at: 0, duration: 0.11, volume: 0.046 },
+    { frequency: 1567.98, at: 0.055, duration: 0.17, volume: 0.032 },
+  ],
   portal: [
     { frequency: 392, at: 0, duration: 0.5, volume: 0.1, type: "sine" },
     { frequency: 587.33, at: 0.1, duration: 0.58, volume: 0.11 },
@@ -45,13 +48,13 @@ const themes: Record<SoundKind, Tone[]> = {
     { frequency: 783.99, at: 0.09, duration: 0.28, volume: 0.07 },
   ],
   drawer: [
-    { frequency: 164.81, at: 0, duration: 0.18, volume: 0.13, type: "triangle", bell: false },
-    { frequency: 659.25, at: 0.07, duration: 0.45, volume: 0.1 },
-    { frequency: 987.77, at: 0.21, duration: 0.7, volume: 0.09 },
+    { frequency: 220, at: 0, duration: 0.15, volume: 0.075, type: "sine", bell: false },
+    { frequency: 659.25, at: 0.075, duration: 0.4, volume: 0.07 },
+    { frequency: 987.77, at: 0.22, duration: 0.62, volume: 0.06 },
   ],
   locked: [
-    { frequency: 493.88, at: 0, duration: 0.18, volume: 0.075, type: "triangle" },
-    { frequency: 369.99, at: 0.12, duration: 0.26, volume: 0.065, type: "triangle" },
+    { frequency: 493.88, at: 0, duration: 0.16, volume: 0.048, type: "sine" },
+    { frequency: 369.99, at: 0.11, duration: 0.23, volume: 0.04, type: "sine" },
   ],
   card: [
     { frequency: 587.33, at: 0, duration: 0.38, volume: 0.085 },
@@ -109,7 +112,7 @@ function getAudioGraph() {
   if (!sharedContext || sharedContext.state === "closed") {
     sharedContext = new AudioContextClass();
     sharedMaster = sharedContext.createGain();
-    sharedMaster.gain.value = 0.5;
+    sharedMaster.gain.value = 0.56;
     sharedMaster.connect(sharedContext.destination);
   }
   return sharedMaster ? { context: sharedContext, master: sharedMaster } : null;
@@ -123,7 +126,7 @@ function scheduleTone(context: AudioContext, master: GainNode, tone: Tone, start
   oscillator.type = tone.type ?? "sine";
   oscillator.frequency.setValueAtTime(tone.frequency, noteStart);
   envelope.gain.setValueAtTime(0.0001, noteStart);
-  envelope.gain.exponentialRampToValueAtTime(tone.volume, noteStart + 0.018);
+  envelope.gain.exponentialRampToValueAtTime(tone.volume, noteStart + 0.026);
   envelope.gain.exponentialRampToValueAtTime(0.0001, noteEnd);
   oscillator.connect(envelope);
   envelope.connect(master);
@@ -133,11 +136,11 @@ function scheduleTone(context: AudioContext, master: GainNode, tone: Tone, start
   if (tone.bell !== false) {
     const overtone = context.createOscillator();
     const overtoneEnvelope = context.createGain();
-    overtone.type = "triangle";
-    overtone.frequency.setValueAtTime(tone.frequency * 2.01, noteStart);
+    overtone.type = "sine";
+    overtone.frequency.setValueAtTime(tone.frequency * 2.004, noteStart);
     overtoneEnvelope.gain.setValueAtTime(0.0001, noteStart);
-    overtoneEnvelope.gain.exponentialRampToValueAtTime(tone.volume * 0.22, noteStart + 0.012);
-    overtoneEnvelope.gain.exponentialRampToValueAtTime(0.0001, noteStart + tone.duration * 0.62);
+    overtoneEnvelope.gain.exponentialRampToValueAtTime(tone.volume * 0.11, noteStart + 0.018);
+    overtoneEnvelope.gain.exponentialRampToValueAtTime(0.0001, noteStart + tone.duration * 0.52);
     overtone.connect(overtoneEnvelope);
     overtoneEnvelope.connect(master);
     overtone.start(noteStart);
@@ -149,18 +152,22 @@ function scheduleShimmer(context: AudioContext, master: GainNode, start: number)
   const oscillator = context.createOscillator();
   const envelope = context.createGain();
   oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(1400, start + 0.08);
-  oscillator.frequency.exponentialRampToValueAtTime(3100, start + 0.72);
+  oscillator.frequency.setValueAtTime(1800, start + 0.08);
+  oscillator.frequency.exponentialRampToValueAtTime(2850, start + 0.6);
   envelope.gain.setValueAtTime(0.0001, start + 0.08);
-  envelope.gain.exponentialRampToValueAtTime(0.025, start + 0.28);
-  envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.76);
+  envelope.gain.exponentialRampToValueAtTime(0.011, start + 0.26);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + 0.64);
   oscillator.connect(envelope);
   envelope.connect(master);
   oscillator.start(start + 0.08);
-  oscillator.stop(start + 0.8);
+  oscillator.stop(start + 0.68);
 }
 
-async function playTheme(kind: SoundKind): Promise<boolean> {
+async function playTheme(
+  kind: SoundKind,
+  delaySeconds = 0,
+  resumeContext = true,
+): Promise<boolean> {
   const graph = getAudioGraph();
   if (!graph) {
     recordSoundAttempt(kind, "unavailable");
@@ -168,12 +175,9 @@ async function playTheme(kind: SoundKind): Promise<boolean> {
   }
   const { context, master } = graph;
 
-  if (context.state === "suspended") {
+  if (context.state !== "running" && resumeContext) {
     try {
-      await Promise.race([
-        context.resume(),
-        new Promise<void>((resolve) => window.setTimeout(resolve, 140)),
-      ]);
+      await context.resume();
     } catch {
       recordSoundAttempt(kind, context.state);
       return false;
@@ -184,7 +188,7 @@ async function playTheme(kind: SoundKind): Promise<boolean> {
     return false;
   }
 
-  const start = context.currentTime + 0.012;
+  const start = context.currentTime + Math.max(0.012, delaySeconds);
   themes[kind].forEach((tone) => scheduleTone(context, master, tone, start));
   if (shimmerSounds.has(kind)) scheduleShimmer(context, master, start);
   recordSoundAttempt(kind, context.state);
@@ -212,9 +216,16 @@ export function useSound() {
   useEffect(() => {
     if (!enabled) return;
     let active = true;
-    let unlockAttached = false;
+
+    const detachUnlock = () => {
+      document.removeEventListener("pointerdown", unlockWithWelcome, true);
+      document.removeEventListener("keydown", unlockWithWelcome, true);
+    };
 
     const unlockWithWelcome = () => {
+      if (!active) return;
+      detachUnlock();
+      window.clearTimeout(timer);
       justUnlocked.current = true;
       window.setTimeout(() => {
         justUnlocked.current = false;
@@ -223,17 +234,17 @@ export function useSound() {
     };
 
     const timer = window.setTimeout(async () => {
-      const played = await playTheme("welcome");
-      if (!played && active) {
-        unlockAttached = true;
-        document.addEventListener("pointerdown", unlockWithWelcome, { once: true });
-      }
+      const played = await playTheme("welcome", 0, false);
+      if (played && active) detachUnlock();
     }, 260);
+
+    document.addEventListener("pointerdown", unlockWithWelcome, true);
+    document.addEventListener("keydown", unlockWithWelcome, true);
 
     return () => {
       active = false;
       window.clearTimeout(timer);
-      if (unlockAttached) document.removeEventListener("pointerdown", unlockWithWelcome);
+      detachUnlock();
     };
   }, [enabled]);
 
@@ -245,8 +256,8 @@ export function useSound() {
       );
       if (!control || control.dataset.sound === "none" || control.hasAttribute("disabled")) return;
       const kind = isSoundKind(control.dataset.sound) ? control.dataset.sound : "tap";
-      const delay = justUnlocked.current ? 330 : 0;
-      window.setTimeout(() => void playTheme(kind), delay);
+      const delaySeconds = justUnlocked.current ? 0.33 : 0;
+      void playTheme(kind, delaySeconds);
     };
     document.addEventListener("click", onClick);
     return () => document.removeEventListener("click", onClick);

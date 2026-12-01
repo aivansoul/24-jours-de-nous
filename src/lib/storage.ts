@@ -1,9 +1,9 @@
 import type { GiftProgress, GiftProgressMap, GiftStatus } from "../types";
 import { giftOpenedOnDate } from "./calendar";
 
-export const PROGRESS_STORAGE_KEY = "advent:v1:progress";
-export const FINALE_STORAGE_KEY = "advent:v1:finale-seen";
-export const SOUND_STORAGE_KEY = "advent:v1:sound";
+export const PROGRESS_STORAGE_KEY = "advent:v2:progress";
+export const FINALE_STORAGE_KEY = "advent:v2:finale-seen";
+export const SOUND_STORAGE_KEY = "advent:v2:sound";
 
 export interface DiscoveryAttempt {
   discovered: boolean;
