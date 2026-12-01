@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "coordinateFormat": "WIDTHxHEIGHT+X+Y",
+  "sources": {
+    "welcomeMockup": {
+      "file": "Calendrier de l’Avent romantique.png",
+      "dimensions": [1086, 1448],
+      "sha256": "ae1e0ac3545f6789f2f885139775014c1b08fe014d548bd2d322b0247539b00c",
+      "role": "visual reference only; contains baked-in title and CTA"
+    },
+    "welcomeClean": {
+      "file": "Unknown-44.png",
+      "dimensions": [1086, 1448],
+      "sha256": "d90f4d4f11a6f76b30b98370030b030bf051c5ea572cc75656e42fededf032b0",
+      "role": "text-free welcome scene"
+    },
+    "calendar": {
+      "file": "Unknown-43.png",
+      "dimensions": [1087, 1447],
+      "sha256": "754c5579d8c97e38fa32bcc5d55d9083580290528f397be277f5cc6d5b91eb42",
+      "role": "front-facing calendar scene"
+    },
+    "gifts": {
+      "file": "Calendrier de l’Avent des plaisirs élégants.png",
+      "dimensions": [1199, 1312],
+      "sha256": "1462eb355713795b479ada8ff45e6f162fa8c2245dc12344c1fcd741c90da8de",
+      "role": "four-row contact sheet"
+    },
+    "drawer": {
+      "file": "Burgundy Velvet Drawer Panel.png",
+      "dimensions": [1312, 1199],
+      "sha256": "ab31509703d018b41a205bb107130a1fb72ee1aab704c0bd474708c71ee6c05d",
+      "role": "individual velvet drawer front"
+    }
+  },
+  "derived": {
+    "backgrounds/welcome-scene": {
+      "source": "welcomeClean",
+      "crop": "1086x1448+0+0",
+      "dimensions": [1086, 1448],
+      "formats": ["avif", "webp"]
+    },
+    "backgrounds/calendar-scene": {
+      "source": "calendar",
+      "crop": "1087x1321+0+0",
+      "dimensions": [1087, 1321],
+      "formats": ["avif", "webp"],
+      "note": "bottom navigation starts at source y=1321 and is excluded"
+    },
+    "calendar/calendar-panel": {
+      "source": "calendar",
+      "crop": "1040x1080+23+220",
+      "dimensions": [1040, 1080],
+      "formats": ["avif", "webp"],
+      "note": "excludes baked-in top controls and bottom navigation"
+    },
+    "calendar/drawer-closed": {
+      "source": "drawer",
+      "crop": "1312x1199+0+0",
+      "dimensions": [1312, 1199],
+      "formats": ["avif", "webp"]
+    },
+    "textures/velvet": {
+      "source": "drawer",
+      "crop": "420x720+80+240",
+      "dimensions": [420, 720],
+      "formats": ["avif", "webp"],
+      "note": "clean non-seamless field without border, notch, or ribbon pull"
+    }
+  },
+  "calendarGrid": {
+    "coordinateSpace": "Unknown-43.png source pixels",
+    "panelCropOrigin": [23, 220],
+    "note": "audited visible drawer-face bounds; subtract panelCropOrigin when overlaying calendar-panel",
+    "columns": [
+      { "x": 278, "width": 127 },
+      { "x": 415, "width": 125 },
+      { "x": 550, "width": 125 },
+      { "x": 684, "width": 126 }
+    ],
+    "rows": [
+      { "y": 399, "height": 107 },
+      { "y": 507, "height": 106 },
+      { "y": 613, "height": 108 },
+      { "y": 722, "height": 106 },
+      { "y": 828, "height": 107 },
+      { "y": 935, "height": 109 }
+    ]
+  },
+  "gifts": [
+    { "day": 1, "crop": "216x324+1+1", "dimensions": [216, 324] },
+    { "day": 2, "crop": "211x324+222+1", "dimensions": [211, 324] },
+    { "day": 3, "crop": "212x324+439+1", "dimensions": [212, 324] },
+    { "day": 4, "crop": "210x324+656+1", "dimensions": [210, 324] },
+    { "day": 5, "crop": "172x324+871+1", "dimensions": [172, 324] },
+    { "day": 6, "crop": "150x324+1047+1", "dimensions": [150, 324] },
+    { "day": 7, "crop": "216x311+1+330", "dimensions": [216, 311] },
+    { "day": 8, "crop": "204x311+223+330", "dimensions": [204, 311] },
+    { "day": 9, "crop": "196x311+432+330", "dimensions": [196, 311] },
+    { "day": 10, "crop": "191x311+633+330", "dimensions": [191, 311] },
+    { "day": 11, "crop": "182x311+829+330", "dimensions": [182, 311] },
+    { "day": 12, "crop": "181x311+1016+330", "dimensions": [181, 311] },
+    { "day": 13, "crop": "210x289+1+645", "dimensions": [210, 289] },
+    { "day": 14, "crop": "195x289+216+645", "dimensions": [195, 289] },
+    { "day": 15, "crop": "196x289+417+645", "dimensions": [196, 289] },
+    { "day": 16, "crop": "186x289+618+645", "dimensions": [186, 289] },
+    { "day": 17, "crop": "194x289+809+645", "dimensions": [194, 289] },
+    { "day": 18, "crop": "189x289+1008+645", "dimensions": [189, 289] },
+    { "day": 19, "crop": "206x373+1+939", "dimensions": [206, 373] },
+    { "day": 20, "crop": "199x373+212+939", "dimensions": [199, 373] },
+    { "day": 21, "crop": "193x373+417+939", "dimensions": [193, 373] },
+    { "day": 22, "crop": "198x373+615+939", "dimensions": [198, 373] },
+    { "day": 23, "crop": "178x373+818+939", "dimensions": [178, 373] },
+    { "day": 24, "crop": "196x373+1002+939", "dimensions": [196, 373] }
+  ]
+}

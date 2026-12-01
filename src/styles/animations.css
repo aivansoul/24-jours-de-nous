@@ -1,0 +1,60 @@
+@keyframes button-shine {
+  0%,
+  70% {
+    left: -40%;
+    opacity: 0;
+  }
+  74% {
+    opacity: 1;
+  }
+  88%,
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+
+@keyframes heart-breathe {
+  0%,
+  100% {
+    filter: brightness(0.95);
+    transform: scale(0.98);
+  }
+  50% {
+    filter: brightness(1.18);
+    transform: scale(1.045);
+  }
+}
+
+@keyframes drawer-glint {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 130%;
+  }
+}
+
+@keyframes drawer-pull {
+  0% {
+    transform: translateZ(0) scale(1);
+  }
+  18% {
+    transform: translateZ(-12px) scale(0.985);
+  }
+  100% {
+    transform: translateZ(72px) translateY(11%) scale(1.08);
+  }
+}
+
+@keyframes drawer-number-pull {
+  0% {
+    transform: translate(-50%, -50%) translateZ(0);
+  }
+  18% {
+    transform: translate(-50%, -50%) translateZ(-12px) scale(0.98);
+  }
+  100% {
+    transform: translate(-50%, -50%) translateZ(78px) translateY(10%) scale(1.08);
+  }
+}

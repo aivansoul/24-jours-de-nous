@@ -1,0 +1,22 @@
+:root {
+  --burgundy-950: #230408;
+  --burgundy-900: #400a14;
+  --burgundy-800: #57101c;
+  --velvet-700: #750d24;
+  --cherry-600: #941b32;
+  --gold-500: #c49a52;
+  --gold-300: #f2d49a;
+  --gold-100: #fff3d4;
+  --powder-blue: #b9d2e5;
+  --chocolate: #321b17;
+  --ivory: #f7ebdd;
+  --ink: #18090a;
+  --nav-height: 78px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --font-display: "Cormorant Garamond", "Bodoni 72", Didot, Georgia, serif;
+  --font-ui: "Manrope", Inter, ui-sans-serif, system-ui, sans-serif;
+  color: var(--ivory);
+  font-family: var(--font-ui);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
